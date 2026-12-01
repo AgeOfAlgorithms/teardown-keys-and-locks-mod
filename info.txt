@@ -1,0 +1,6 @@
+name = Keys & Locks
+author = AgeOfAlgorithms and Claude
+description = Keys, keycards and lockpicks for maps with locked doors. A map says which door belongs to which zone, subzone and room; this mod makes the keys (items of the McPuppet Inventory System) and decides who may open what. Carrying a key is enough: a room key opens its room, a master key everything under its zone. No key? Buy a lockpick in the Inventory's store and pick the lock, unless the map made it pick-proof. Does nothing on a map that declares no locks. For map makers: API.md in the mod's folder.
+tags = Gameplay
+version = 2
+preview = preview_td.jpg
