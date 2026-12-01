@@ -70,6 +70,11 @@ pickable.
 | `locks.picked.<id>` | the mod writes (host) | `true` once that node's lock was picked. Clear it to lock it again (a new round) |
 | `locks.picktime` | host, optional | seconds a pick takes (5 when not set) |
 
+## What keys are made of
+
+For the Inventory's materials (metal detectors and the like): a key is `brass:8` (a master key `brass:12`) and counts as
+metal; a lockpick is `steel:6`; a keycard is `plastic:5 copper:1` but is kept off metal detectors (`.metal = false`).
+
 ## Handing out keys
 
 - In the map: a body tagged `invitem=lock_key_<id>` is that key lying there to be picked up (hang it on a key board,
@@ -118,4 +123,5 @@ SetString("locks.deny." .. player, path)
 | Key | Who | Meaning |
 |---|---|---|
 | `locks.api` | read | 1 while this mod runs |
+| `locks.note.<player>` | host writes | a line of your own about a lock, shown like the "Locked" notice ("The keyhole is covered ...") |
 | `locks.free` | host writes | `true`: every lock is open (a game mode between rounds, a sandbox session) |

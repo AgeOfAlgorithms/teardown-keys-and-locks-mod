@@ -21,6 +21,7 @@
 --   locks.picked.<id> = true                             (host) that node's lock is picked; clear the key to relock
 --   locks.picktime = 5                                   (host, optional) seconds a pick takes
 --   locks.free = true                                    (host) every lock is open (a game mode's choice)
+--   locks.note.<player> = "<text>"                       (host) a map's own word about a lock, shown the same way
 --   locks.deny.<player> = "<path>"                       (host) a map's script refused that player: this mod shows
 --                                                        "Locked - needs Key: .." or starts the picking
 --   A door body tagged lock=<path> that is DYNAMIC (a hinged door of any map) is held shut by this mod until a
@@ -48,6 +49,7 @@ local function pickItem()
 	SetInt(k .. ".price", 120)
 	SetString(k .. ".icon", "icons/pick.png")
 	SetString(k .. ".drop", "vox/pick.vox")
+	SetString(k .. ".materials", "steel:6")                         -- (what it is made of: the Inventory's metal detectors)
 end
 
 local function scan()
@@ -94,6 +96,16 @@ local function scan()
 		local art = kind == "card" and (master and "card_master" or "card") or (master and "key_master" or "key")
 		SetString(k .. ".icon", "icons/" .. art .. ".png")
 		SetString(k .. ".drop", "vox/" .. art .. ".vox")
+		-- what it is made of, in grams (the Inventory's "What items are made of"): a brass key - metal, it sets a
+		-- metal detector off; a keycard - plastic with a copper antenna, but kept off the detectors (.metal = false), so
+		-- a card is the way to carry access through a checkpoint unnoticed
+		if kind == "card" then
+			SetString(k .. ".materials", "plastic:5 copper:1")
+			SetBool(k .. ".metal", false)
+		else
+			SetString(k .. ".materials", master and "brass:12" or "brass:8")
+			ClearKey(k .. ".metal")
+		end
 	end
 end
 
@@ -129,6 +141,7 @@ end
 function server.init()
 	SetInt("locks.api", 1)
 	ClearKey("locks.deny")
+	ClearKey("locks.note")
 	ClearKey("locks.picked")
 	pickItem()
 	scan()
@@ -197,7 +210,23 @@ function server.tick(dt)
 			end
 		end
 	end
+	freeT = (freeT or 0) - dt
+	if freeT <= 0 and next(held) then                               -- nobody can hold a key (no Inventory serving
+		freeT = 1                                                    -- anyone, or locks.free): held doors hang loose
+		local served = false
+		for _, p in ipairs(GetAllPlayers()) do served = served or GetBool("inventory.ready." .. p) end
+		if GetBool("locks.free") or (not served and GetTime() > 12) then
+			for b, h in pairs(held) do
+				if h.locked and IsHandleValid(b) then release(b, h) end
+			end
+		end
+	end
 	for _, p in ipairs(GetAllPlayers()) do
+		local msg = GetString("locks.note." .. p)
+		if msg ~= "" then                                            -- a map's own word about a lock
+			SetString("locks.note." .. p, "")
+			ClientCall(p, "client.locksNote", msg, false)
+		end
 		local d = GetString("locks.deny." .. p)
 		if d ~= "" then                                              -- a map's script refused this player
 			SetString("locks.deny." .. p, "")
